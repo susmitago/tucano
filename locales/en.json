@@ -1625,6 +1625,7 @@
   "core.routines.deletesOneOfYourRoutines": "Deletes one of your routines.",
   "core.routines.done": "Done.",
   "core.routines.empty": "(empty)",
+  "core.routines.eventCut": "(Cut here: this is the first {shown} of {total} characters. The rest was not kept.)",
   "core.routines.failed": "Failed",
   "core.routines.failed2": "Failed.",
   "core.routines.foundItemscountItemsNowSome": "Found {itemsCount} {itemsCount, plural, =1 {item} other {items}} now{some}. They don't fire: the routine runs for the ones that show up later.",

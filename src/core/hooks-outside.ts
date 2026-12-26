@@ -17,7 +17,7 @@ import type { HookCheck, HookOutside, HookService, Routine, RoutineCall, Routine
 import type { Db } from './db'
 import { deliveriesOf, serviceOf, signatureOk, sourceOf, type Headers } from './hook-checks'
 import { newCreds, RelayLink, unregisterRelay, type RelayCall, type RelayCreds, type RelayLinkOptions } from './hook-relay'
-import { MAX_EVENT_CHARS } from './routines'
+import { eventBody } from './routines'
 import type { RoutineEvent } from './runs'
 import type { Secrets } from './secrets'
 
@@ -271,7 +271,7 @@ export class OutsideHooks {
       const result = this.deps.routines.fromOutside(r.id, {
         source: from ?? L('core.hooksOutside.callFromOutside'),
         title: text.split('\n')[0]!.slice(0, 120) || L('core.hooksOutside.callWithNoContent'),
-        body: text.slice(0, MAX_EVENT_CHARS) || L('core.hooksOutside.empty')
+        body: eventBody(text) || L('core.hooksOutside.empty')
       })
       if (result !== 'ok') {
         for (const d of deliveries) db.forgetDelivery(r.id, d)

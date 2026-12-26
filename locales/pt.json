@@ -1625,6 +1625,7 @@
   "core.routines.deletesOneOfYourRoutines": "Apaga uma rotina sua.",
   "core.routines.done": "Terminou.",
   "core.routines.empty": "(vazio)",
+  "core.routines.eventCut": "(Cortado aqui: estes são os primeiros {shown} de {total} caracteres. O resto não foi guardado.)",
   "core.routines.failed": "Falhou",
   "core.routines.failed2": "Falhou.",
   "core.routines.foundItemscountItemsNowSome": "Achei {itemsCount} {itemsCount, plural, =1 {item} other {itens}} agora{some}. Eles não disparam: a rotina roda pros que aparecerem depois.",

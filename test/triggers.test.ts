@@ -7,7 +7,7 @@ import { Db } from '../src/core/db'
 import { fakeEngine } from '../src/core/engines/fake'
 import type { Engine, Turn } from '../src/core/engines/types'
 import { textResult } from '../src/core/gateway'
-import { eventItems, Routines } from '../src/core/routines'
+import { eventBody, eventItems, MAX_EVENT_CHARS, Routines } from '../src/core/routines'
 import { Runner } from '../src/core/runs'
 
 const ready = { installed: true, loggedIn: true }
@@ -197,6 +197,27 @@ describe('eventItems', () => {
     expect(eventItems(JSON.stringify({ data: { workflow_runs: [{ id: 1, name: 'build' }] } })).map((i) => i.key)).toEqual(['1'])
     expect(eventItems(JSON.stringify({ issues: [{ id: 'OAB-65', uuid: '8ab2d95b-c681-4106-8728-d2487ec5d958', title: 'Artigo no toque' }], hasNextPage: true })).map((i) => i.title)).toEqual(['OAB-65 · Artigo no toque']) // Linear's MCP
     expect(eventItems('3 issues abertas')).toEqual([expect.objectContaining({ whole: true, title: 'a resposta mudou' })])
+  })
+})
+
+describe('an event too long for the agent', () => {
+  const cut = (shown: number, total: number): string => `\n\n(Cortado aqui: estes são os primeiros ${shown} de ${total} caracteres. O resto não foi guardado.)`
+
+  it('says where it was cut and how much is missing', () => {
+    expect(eventBody('a'.repeat(MAX_EVENT_CHARS))).toBe('a'.repeat(MAX_EVENT_CHARS))
+    expect(eventBody('a'.repeat(12_672))).toBe('a'.repeat(MAX_EVENT_CHARS) + cut(MAX_EVENT_CHARS, 12_672))
+  })
+
+  it('does not end in half an emoji', () => {
+    const text = `${'a'.repeat(MAX_EVENT_CHARS - 1)}😀 fim`
+    expect(eventBody(text)).toBe('a'.repeat(MAX_EVENT_CHARS - 1) + cut(MAX_EVENT_CHARS - 1, text.length))
+  })
+
+  it('says so for the items of a connector check too', () => {
+    const long = 'x'.repeat(MAX_EVENT_CHARS)
+    const total = JSON.stringify({ id: 1, body: long }, null, 1).length
+    expect(eventItems(JSON.stringify([{ id: 1, body: long }]))[0]!.body).toContain(cut(MAX_EVENT_CHARS, total))
+    expect(eventItems(`${long}!`)[0]!.body).toBe(long + cut(MAX_EVENT_CHARS, MAX_EVENT_CHARS + 1))
   })
 })
 
